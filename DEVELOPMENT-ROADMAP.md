@@ -101,6 +101,16 @@ activated and is not required for local operation.
   with migration plus a passing restart check, a repeat update with backup, a
   simulated build failure (previous app restored, data untouched), and a
   verification failure (previous app and data backup restored).
+- **Distribution fix (2026-12-10):** the owner's first run failed because the
+  replit.dev preview address answers scripted downloads with a browser
+  challenge. Updates now come from the free public GitHub repository
+  `russelldthompson72-cpu/NexBuildIQ`, which contains only the platform source
+  (no user data). The copy-paste command downloads `update-windows.ps1`, checks
+  its SHA-256 before running it, and stops on any download error. The updater
+  resolves the latest `main` commit, downloads that exact commit's archive and
+  checks every file against `release-manifest.json` before installing. The
+  scripts are ASCII-only for Windows PowerShell 5.1. The download, verification,
+  migration and restart check passed end to end under PowerShell 7 on Linux.
 
 ## Verification baseline
 
