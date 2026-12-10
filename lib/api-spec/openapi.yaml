@@ -1,0 +1,2064 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: NexBuildIQ portable local development platform
+servers:
+  - url: /api
+paths:
+  /projects/{id}/dependencies:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listDependencyInstalls
+      responses:
+        "200":
+          description: Real approved dependency operation history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DependencyState" }
+    post:
+      operationId: installProjectDependencies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DependencyInput" }
+      responses:
+        "202":
+          description: Approved installation started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DependencyRun" }
+  /projects/{id}/dependencies/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelDependencyInstall
+      responses:
+        "200":
+          description: Cancellation requested
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/runtime:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getProjectRuntime
+      responses:
+        "200":
+          description: Actual local process status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeState" }
+    post:
+      operationId: startProjectRuntime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeInput" }
+      responses:
+        "202":
+          description: Approved startup requested
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeRun" }
+  /projects/{id}/runtime/stop:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: stopProjectRuntime
+      responses:
+        "200":
+          description: Owned processes stopped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeState" }
+  /projects/{id}/runtime/repair:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: repairProjectRuntime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeRepairInput" }
+      responses:
+        "200":
+          description: Reviewed proposal based on actual current-source runtime diagnostics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /dashboard:
+    get:
+      operationId: getDashboard
+      responses:
+        "200":
+          description: Real project statistics and recent activity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+  /projects:
+    get:
+      operationId: listProjects
+      responses:
+        "200":
+          description: All projects
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Project" } }
+    post:
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectInput" }
+      responses:
+        "201":
+          description: Created from actual starter files
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+  /projects/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getProject
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+    patch:
+      operationId: updateProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+    delete:
+      operationId: deleteProject
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/duplicate:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: duplicateProject
+      responses:
+        "201":
+          description: Independent project copy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+  /templates:
+    get:
+      operationId: listTemplates
+      responses:
+        "200":
+          description: Functional starter templates
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Template" } }
+  /projects/{id}/files:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listFiles
+      responses:
+        "200":
+          description: Text files
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProjectFile" } }
+    put:
+      operationId: saveFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FileInput" }
+      responses:
+        "200":
+          description: Saved with recovery checkpoint
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectFile" }
+    delete:
+      operationId: deleteFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FileReference" }
+      responses:
+        "200":
+          description: Deleted with recovery checkpoint
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/file-history:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: listFileVersions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FileHistoryInput" }
+      responses:
+        "200":
+          description: Checkpoint versions that changed the selected file
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/FileVersion" } }
+  /projects/{id}/file-history/content:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: getFileVersionContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GetFileVersionContentInput" }
+      responses:
+        "200":
+          description: Text content saved in a checkpoint
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FileVersionContent" }
+  /projects/{id}/file-history/restore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: restoreFileVersion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestoreFileVersionInput" }
+      responses:
+        "200":
+          description: File restored after creating safety and restored-state checkpoints
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/preview:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getPreview
+      responses:
+        "200":
+          description: Actual assembled HTML source for sandboxed iframe
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Preview" }
+  /projects/{id}/checkpoints:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listCheckpoints
+      responses:
+        "200":
+          description: Recoverable file snapshots
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Checkpoint" } }
+    post:
+      operationId: createCheckpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CheckpointInput" }
+      responses:
+        "201":
+          description: Checkpoint
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Checkpoint" }
+  /projects/{id}/restore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: restoreCheckpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestoreInput" }
+      responses:
+        "200":
+          description: Restored after safety snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/tasks:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listProjectTasks
+      responses:
+        "200":
+          description: Persistent task list for the project
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProjectTask" } }
+    post:
+      operationId: createProjectTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectTaskInput" }
+      responses:
+        "201":
+          description: Created project task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectTask" }
+  /projects/{id}/tasks/{taskId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: taskId, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: updateProjectTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectTaskUpdate" }
+      responses:
+        "200":
+          description: Updated project task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectTask" }
+    delete:
+      operationId: deleteProjectTask
+      responses:
+        "200":
+          description: Deleted project task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/intelligence/search/{q}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: q, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 300 } }
+    get:
+      operationId: searchProjectSources
+      responses:
+        "200":
+          description: Ranked source matches from the local incremental symbol index
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProjectSourceSearchResult" }
+  /projects/{id}/intelligence:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getProjectIntelligence
+      responses:
+        "200":
+          description: Incrementally indexed source relationships and actual project context
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectIntelligence" }
+  /projects/{id}/element-source:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: resolveElementSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ElementSourceInput" }
+      responses:
+        "200":
+          description: Source candidates, explicitly distinguished from compiler source maps
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/SourceCandidate" } }
+  /projects/{id}/branches:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listSourceBranches
+      responses:
+        "200":
+          description: Named branches within this managed project's history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/SourceBranch" } }
+    post:
+      operationId: createSourceBranch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SourceBranchInput" }
+      responses:
+        "201":
+          description: Created a branch at the checkpointed current version without switching source
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/workflows:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listDevelopmentWorkflows
+      responses:
+        "200":
+          description: Persisted development workflow progress
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DevelopmentWorkflow" } }
+    post:
+      operationId: startDevelopmentWorkflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowInput" }
+      responses:
+        "202":
+          description: Started a bounded development workflow
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DevelopmentWorkflow" }
+  /projects/{id}/workflows/{workflowId}/resume:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: workflowId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: resumeDevelopmentWorkflow
+      responses:
+        "202":
+          description: Continue after explicit proposal approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DevelopmentWorkflow" }
+  /projects/{id}/workflows/{workflowId}/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: workflowId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelDevelopmentWorkflow
+      responses:
+        "200":
+          description: Stop generation and verification owned by this workflow
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/permissions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getProjectPermissions
+      responses:
+        "200":
+          description: Project AI permission profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectPermissions" }
+    put:
+      operationId: setProjectPermissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PermissionInput" }
+      responses:
+        "200":
+          description: Saved after explicit user confirmation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectPermissions" }
+  /projects/{id}/verification:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listVerificationRuns
+      responses:
+        "200":
+          description: Actual saved verification results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [localExecutionEnabled, runs]
+                properties:
+                  localExecutionEnabled: { type: boolean }
+                  runs: { type: array, items: { $ref: "#/components/schemas/VerificationRun" } }
+    post:
+      operationId: startVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerificationInput" }
+      responses:
+        "202":
+          description: Verification started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VerificationRun" }
+  /projects/{id}/verification/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelVerification
+      responses:
+        "200":
+          description: Stop the project's verification child process
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/verification/repair:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: requestVerificationRepair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RepairInput" }
+      responses:
+        "200":
+          description: Bounded repair proposal using actual failure output
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+  /projects/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listMessages
+      responses:
+        "200":
+          description: Persistent conversations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Message" } }
+    post:
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentInput" }
+      responses:
+        "200":
+          description: Real Ollama answer or explicitly unavailable error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+  /projects/{id}/conversation-summary:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getConversationSummary
+      responses:
+        "200":
+          description: Automatically condensed older saved conversation messages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConversationSummary" }
+  /projects/{id}/agent/stream:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: streamAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentInput" }
+      responses:
+        "200":
+          description: Server-sent progress, model output chunks, and final proposal
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /projects/{id}/agent/retry-stream:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: retryAgentMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentRetryInput" }
+      responses:
+        "200":
+          description: Stream a saved failed request again
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /projects/{id}/agent/run-initial-stream:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runInitialPromptStream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InitialPromptRunInput" }
+      responses:
+        "200":
+          description: Stream the saved initial request's progress and response
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /projects/{id}/agent/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: cancelAgent
+      responses:
+        "200":
+          description: Request stopped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/agent/apply:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: applyChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalInput" }
+      responses:
+        "200":
+          description: Approved proposal applied to actual files
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/agent/reject:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: rejectProposal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalInput" }
+      responses:
+        "200":
+          description: Proposal rejection saved in project request history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/memory:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getMemory
+      responses:
+        "200":
+          description: Editable local project memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Memory" }
+    put:
+      operationId: saveMemory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Memory" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Memory" }
+  /projects/{id}/requirements:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listProjectRequirements
+      responses:
+        "200":
+          description: Original user requests with per-line implementation and verification status
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TrackedProjectRequest" }
+  /projects/{id}/benchmarks:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listAiBenchmarks
+      responses:
+        "200":
+          description: Saved local comparisons between baseline and indexed-context responses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AiBenchmark" }
+    post:
+      operationId: runAiBenchmark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AiBenchmarkInput" }
+      responses:
+        "200":
+          description: Two real sequential responses from the selected installed local model; no files are changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiBenchmark" }
+  /projects/{id}/benchmarks/{benchmarkId}/rating:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: benchmarkId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: rateAiBenchmark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AiBenchmarkRatingInput" }
+      responses:
+        "200":
+          description: Store the owner's quality assessment and use it as a modest model-routing signal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiBenchmark" }
+  /projects/{id}/terminal:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommandInput" }
+      responses:
+        "200":
+          description: Restricted built-in command output; never an unrestricted host shell
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommandResult" }
+  /projects/{id}/databases:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listProjectDatabases
+      responses:
+        "200":
+          description: SQLite databases inside this project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseList" }
+    post:
+      operationId: createProjectDatabase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseCreateInput" }
+      responses:
+        "201":
+          description: New project-owned SQLite database
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabase" }
+  /projects/{id}/databases/{databaseId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: inspectProjectDatabase
+      responses:
+        "200":
+          description: Database metadata, table structure, and row counts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseSchema" }
+  /projects/{id}/databases/{databaseId}/query:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runProjectDatabaseQuery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseQueryBody" }
+      responses:
+        "200":
+          description: Result of a single locally executed SQLite statement
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseQueryResult" }
+  /projects/{id}/databases/{databaseId}/records:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updateProjectDatabaseRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseRecordUpdateInput" }
+      responses:
+        "200":
+          description: Update one primary-keyed SQLite row after creating a recovery snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseRecordUpdateResult" }
+  /projects/{id}/databases/{databaseId}/snapshots:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listProjectDatabaseSnapshots
+      responses:
+        "200":
+          description: Recoverable snapshots for this database
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseSnapshotList" }
+  /projects/{id}/databases/{databaseId}/export:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: exportProjectDatabase
+      responses:
+        "200":
+          description: Download the actual project-owned SQLite file
+          content:
+            application/vnd.sqlite3:
+              schema: { type: string, format: binary }
+  /projects/{id}/databases/{databaseId}/restore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: restoreProjectDatabaseSnapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseRestoreInput" }
+      responses:
+        "200":
+          description: Previous database state restored after saving a safety snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /projects/{id}/databases/{databaseId}/import-csv:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: databaseId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: importProjectDatabaseCsv
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseCsvImportInput" }
+      responses:
+        "201":
+          description: CSV values imported as text into a new table after saving a database snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseCsvImportResult" }
+        "400":
+          description: Invalid CSV or table name
+        "409":
+          description: The target table already exists
+  /settings:
+    get:
+      operationId: getSettings
+      responses:
+        "200":
+          description: Portable local settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+    put:
+      operationId: saveSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Settings" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+  /documentation/sources:
+    get:
+      operationId: getDocumentationSources
+      responses:
+        "200":
+          description: Curated official documentation sources supported for explicit local retrieval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentationSourceList" }
+  /documentation/cache:
+    get:
+      operationId: listDocumentationCache
+      responses:
+        "200":
+          description: Official documentation pages cached on this server
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentationCacheList" }
+  /documentation/search:
+    post:
+      operationId: searchDocumentation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentationSearchInput" }
+      responses:
+        "200":
+          description: Official documentation retrieved and locally ranked for the query
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentationSearchResult" }
+  /system:
+    get:
+      operationId: getSystem
+      responses:
+        "200":
+          description: Actual server hardware information, not the browser computer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SystemInfo" }
+  /models:
+    get:
+      operationId: getModels
+      responses:
+        "200":
+          description: Actual Ollama connectivity and installed models
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelStatus" }
+  /ai/metrics:
+    get:
+      operationId: getAiMetrics
+      responses:
+        "200":
+          description: Measured local model requests, proposal applications and real verification outcomes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiMetrics" }
+  /projects/{id}/export:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: exportProject
+      responses:
+        "200":
+          description: Download a ZIP of real source files
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+  /projects/{id}/static-export:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: exportStaticProject
+      responses:
+        "200":
+          description: Download a safe static-site ZIP without Docker; no build or deployment is performed
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+  /projects/{id}/static-export-docker:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: exportStaticProjectWithDocker
+      responses:
+        "200":
+          description: Download a safe static-site ZIP with an optional Dockerfile; no build or deployment is performed
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+  /projects/import:
+    post:
+      operationId: importProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectImport" }
+      responses:
+        "201":
+          description: Imported text project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+  /projects/import-git:
+    post:
+      operationId: importGitProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GitProjectImport" }
+      responses:
+        "201":
+          description: Imported branch source with Git history and branches preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GitProjectImportResult" }
+  /projects/import-git-bundle:
+    post:
+      operationId: importGitBundleProject
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: branch
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 250 }
+      requestBody:
+        required: true
+        content:
+          application/x-git-bundle:
+            schema: { $ref: "#/components/schemas/GitBundleBinaryInput" }
+      responses:
+        "201":
+          description: Restored a selected branch with Git history, tags and other branches preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GitProjectImportResult" }
+  /projects/{id}/editor/diagnostics:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: inspectEditorSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EditorSourceInput" }
+      responses:
+        "200":
+          description: Real JavaScript or TypeScript parser diagnostics for the current editor buffer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EditorDiagnosticsResult" }
+  /projects/{id}/editor/format:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: formatEditorSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EditorSourceInput" }
+      responses:
+        "200":
+          description: Formatted JavaScript or TypeScript source returned without saving it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EditorFormatResult" }
+  /imports/git/branches:
+    get:
+      operationId: listGitRemoteBranches
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 512 }
+      responses:
+        "200":
+          description: Branches accessible through the local Git credential manager or SSH agent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GitRemoteBranchList" }
+  /imports/github-archive:
+    get:
+      operationId: downloadGitHubRepositoryArchive
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema: { type: string, format: uri, minLength: 1, maxLength: 512 }
+      responses:
+        "200":
+          description: Download a size-limited ZIP from a public GitHub repository
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+  /projects/{id}/git-bundle:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: exportProjectGitBundle
+      responses:
+        "200":
+          description: Download a verified Git bundle with project history and branches
+          content:
+            application/x-git-bundle:
+              schema: { type: string, format: binary }
+  /projects/{id}/agent/run-initial:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runInitialPrompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InitialPromptRunInput" }
+      responses:
+        "200":
+          description: Real Ollama response and proposed changes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+components:
+  schemas:
+    DependencyInput:
+      type: object
+      required: [kind, approvedExecution]
+      properties:
+        kind: { type: string, enum: [node, python] }
+        approvedExecution: { type: boolean }
+    DependencyRun:
+      type: object
+      required: [id, projectId, kind, status, output, startedAt, finishedAt, exitCode, sourceHash]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        kind: { type: string, enum: [node, python] }
+        status: { type: string, enum: [running, passed, failed, cancelled, interrupted] }
+        output: { type: string }
+        startedAt: { type: string }
+        finishedAt: { type: [string, "null"] }
+        exitCode: { type: [integer, "null"] }
+        sourceHash: { type: string }
+    DependencyState:
+      type: object
+      required: [executionEnabled, runs]
+      properties:
+        executionEnabled: { type: boolean }
+        runs: { type: array, items: { $ref: "#/components/schemas/DependencyRun" } }
+    RuntimeInput:
+      type: object
+      required: [approvedExecution]
+      properties:
+        approvedExecution: { type: boolean }
+        entry: { type: string, maxLength: 240 }
+        maxMinutes: { type: integer, minimum: 1, maximum: 120 }
+        memoryMb: { type: integer, minimum: 128, maximum: 4096 }
+    RuntimeRepairInput:
+      type: object
+      required: [runId]
+      properties:
+        runId: { type: string }
+        browserErrors: { type: array, maxItems: 20, items: { type: string, maxLength: 4000 } }
+    RuntimeRun:
+      type: object
+      required: [id, projectId, status, framework, command, output, sourceHash, startedAt, finishedAt, exitCode, previewUrl, repairAttempts]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        status: { type: string, enum: [starting, running, stopped, failed, interrupted] }
+        framework: { type: string }
+        command: { type: string }
+        output: { type: string }
+        sourceHash: { type: string }
+        startedAt: { type: string }
+        finishedAt: { type: [string, "null"] }
+        exitCode: { type: [integer, "null"] }
+        previewUrl: { type: [string, "null"] }
+        repairAttempts: { type: integer }
+    RuntimeState:
+      type: object
+      required: [executionEnabled, latest]
+      properties:
+        executionEnabled: { type: boolean }
+        latest:
+          anyOf:
+            - { $ref: "#/components/schemas/RuntimeRun" }
+            - { type: "null" }
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    ActionResult:
+      type: object
+      required: [ok, message]
+      properties:
+        ok: { type: boolean }
+        message: { type: string }
+    Project:
+      type: object
+      required: [id, name, description, framework, templateId, createdAt, updatedAt, archived, starred, status, color, fileCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        framework: { type: string }
+        templateId: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        archived: { type: boolean }
+        starred: { type: boolean }
+        status: { type: string, enum: [ready, archived] }
+        color: { type: string }
+        fileCount: { type: integer }
+    ProjectInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        templateId: { type: string, default: auto }
+        description: { type: string, maxLength: 1000 }
+        initialPrompt: { type: string, maxLength: 16000 }
+        framework: { type: string, enum: [auto, html, react, api, python], default: auto }
+        agentMode: { type: string, enum: [build, plan, debug, ask, optimize, design, review], default: build }
+        model: { type: string, maxLength: 100 }
+        contextWindow: { type: integer, minimum: 2048, maximum: 131072 }
+        temperature: { type: number, minimum: 0, maximum: 1 }
+        attachments:
+          type: array
+          maxItems: 4
+          items: { $ref: "#/components/schemas/ImageAttachmentInput" }
+    ImageAttachmentInput:
+      type: object
+      required: [name, mediaType, data]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        mediaType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        data: { type: string, maxLength: 2500000 }
+    PromptImage:
+      type: object
+      required: [name, mediaType]
+      properties:
+        name: { type: string }
+        mediaType: { type: string }
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+        archived: { type: boolean }
+        starred: { type: boolean }
+    Template:
+      type: object
+      required: [id, name, description, framework, category, color, previewable]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        framework: { type: string }
+        category: { type: string }
+        color: { type: string }
+        previewable: { type: boolean }
+    ProjectFile:
+      type: object
+      required: [path, content, language]
+      properties:
+        path: { type: string }
+        content: { type: string }
+        language: { type: string }
+    FileVersion:
+      type: object
+      properties:
+        checkpointId: { type: string }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [checkpointId, name, createdAt]
+    FileVersionContent:
+      type: object
+      properties:
+        checkpointId: { type: string }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+        path: { type: string }
+        content: { type: string }
+      required: [checkpointId, name, createdAt, path, content]
+    FileHistoryInput:
+      type: object
+      properties:
+        path: { type: string, minLength: 1, maxLength: 200 }
+      required: [path]
+    GetFileVersionContentInput:
+      type: object
+      properties:
+        path: { type: string, minLength: 1, maxLength: 200 }
+        checkpointId: { type: string, minLength: 1, maxLength: 100 }
+      required: [path, checkpointId]
+    RestoreFileVersionInput:
+      type: object
+      properties:
+        checkpointId: { type: string, minLength: 1, maxLength: 100 }
+        path: { type: string, minLength: 1, maxLength: 200 }
+      required: [checkpointId, path]
+    ProjectTaskStatus:
+      type: string
+      enum: [todo, planning, in_progress, testing, repairing, done, blocked]
+    ProjectTask:
+      type: object
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/ProjectTaskStatus" }
+        objective: { type: string }
+        requiredFiles: { type: array, items: { type: string } }
+        dependencies: { type: array, items: { type: string } }
+        verification: { type: string }
+        problems: { type: string }
+        evidence: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, projectId, title, status, objective, requiredFiles, dependencies, verification, problems, evidence, createdAt, updatedAt]
+    ProjectTaskInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        objective: { type: string, maxLength: 2000 }
+        requiredFiles: { type: array, maxItems: 40, items: { type: string, minLength: 1, maxLength: 200 } }
+        dependencies: { type: array, maxItems: 40, items: { type: string, minLength: 1, maxLength: 100 } }
+        verification: { type: string, maxLength: 2000 }
+      required: [title]
+    ProjectTaskUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        status: { $ref: "#/components/schemas/ProjectTaskStatus" }
+        objective: { type: string, maxLength: 2000 }
+        requiredFiles: { type: array, maxItems: 40, items: { type: string, minLength: 1, maxLength: 200 } }
+        dependencies: { type: array, maxItems: 40, items: { type: string, minLength: 1, maxLength: 100 } }
+        verification: { type: string, maxLength: 2000 }
+        problems: { type: string, maxLength: 2000 }
+        evidence: { type: string, maxLength: 2000 }
+    SourceBranch:
+      type: object
+      required: [name, current, hash]
+      properties:
+        name: { type: string }
+        current: { type: boolean }
+        hash: { type: string }
+    SourceBranchInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+    ElementSourceInput:
+      type: object
+      required: [tag]
+      properties:
+        tag: { type: string, minLength: 1, maxLength: 80 }
+        id: { type: string, maxLength: 200 }
+        classes: { type: string, maxLength: 500 }
+        text: { type: string, maxLength: 200 }
+    SourceCandidate:
+      type: object
+      required: [path, line, excerpt, confidence]
+      properties:
+        path: { type: string }
+        line: { type: integer }
+        excerpt: { type: string }
+        confidence: { type: string, enum: [literal-id, text-match, heuristic] }
+    IndexedSource:
+      type: object
+      required: [path, hash, imports]
+      properties:
+        path: { type: string }
+        hash: { type: string }
+        imports: { type: array, items: { type: string } }
+        symbols: { type: array, items: { type: string } }
+        parseErrors: { type: array, items: { type: string } }
+    ProjectSourceSearchResult:
+      type: object
+      required: [path, score, symbols, imports, snippet]
+      properties:
+        path: { type: string }
+        score: { type: number }
+        symbols: { type: array, items: { type: string } }
+        imports: { type: array, items: { type: string } }
+        snippet: { type: string }
+    ProjectIntelligence:
+      type: object
+      required: [summary, files, dependencies, routes, databaseTables, knownIssues]
+      properties:
+        summary: { type: string }
+        files: { type: array, items: { $ref: "#/components/schemas/IndexedSource" } }
+        dependencies: { type: array, items: { type: string } }
+        routes: { type: array, items: { type: string } }
+        databaseTables: { type: array, items: { type: string } }
+        knownIssues: { type: array, items: { type: string } }
+    WorkflowInput:
+      type: object
+      required: [request, verificationKind, confirmed]
+      properties:
+        request: { type: string, minLength: 1, maxLength: 16000 }
+        model: { type: string, maxLength: 200 }
+        verificationKind: { type: string, enum: [syntax, node-tests, python-syntax, python-tests, build, project-tests, browser-tests, startup] }
+        installDependencies: { type: boolean }
+        maxRepairs: { type: integer, minimum: 0, maximum: 3, default: 2 }
+        rollbackOnFailure: { type: boolean, default: true }
+        approvedExecution: { type: boolean, default: false }
+        confirmed: { type: boolean }
+    DevelopmentWorkflow:
+      type: object
+      required: [id, projectId, request, status, output, messageId, verificationRunId, attempts, maxRepairs, checkpointId, createdAt, updatedAt, verificationKind, rollbackOnFailure, approvedExecution, model, sourceHash, installDependencies]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        request: { type: string }
+        status: { type: string, enum: [generating, awaiting_approval, verifying, repairing, passed, failed, cancelled, interrupted] }
+        output: { type: string }
+        messageId: { type: [string, "null"] }
+        verificationRunId: { type: [string, "null"] }
+        checkpointId: { type: string }
+        attempts: { type: integer }
+        maxRepairs: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        verificationKind: { type: string, enum: [syntax, node-tests, python-syntax, python-tests, build, project-tests, browser-tests, startup] }
+        rollbackOnFailure: { type: integer, enum: [0, 1] }
+        approvedExecution: { type: integer, enum: [0, 1] }
+        model: { type: string }
+        sourceHash: { type: string }
+        installDependencies: { type: integer, enum: [0, 1] }
+    PermissionInput:
+      type: object
+      required: [profile, confirmed]
+      properties:
+        profile: { type: string, enum: [manual, assisted, autonomous] }
+        confirmed: { type: boolean }
+    ProjectPermissions:
+      type: object
+      required: [profile]
+      properties:
+        profile: { type: string, enum: [manual, assisted, autonomous] }
+    VerificationInput:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [syntax, node-tests, python-syntax, python-tests, build, project-tests, browser-tests, startup] }
+        approvedExecution: { type: boolean, default: false }
+    RepairInput:
+      type: object
+      required: [runId]
+      properties:
+        runId: { type: string, minLength: 1, maxLength: 100 }
+    VerificationRun:
+      type: object
+      required: [id, projectId, kind, status, output, startedAt, finishedAt, exitCode, sourceHash, repairAttempts]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        kind: { type: string, enum: [syntax, node-tests, python-syntax, python-tests, build, project-tests, browser-tests, startup] }
+        status: { type: string, enum: [running, passed, failed, cancelled, interrupted] }
+        output: { type: string }
+        startedAt: { type: string }
+        finishedAt: { type: [string, "null"] }
+        exitCode: { type: [integer, "null"] }
+        sourceHash: { type: string }
+        repairAttempts: { type: integer }
+    FileReference:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 200 }
+    FileInput:
+      type: object
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 200 }
+        content: { type: string, maxLength: 500000 }
+    Preview:
+      type: object
+      required: [html, supported, message]
+      properties:
+        html: { type: string }
+        supported: { type: boolean }
+        message: { type: string }
+    Activity:
+      type: object
+      required: [id, projectId, projectName, action, createdAt]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        projectName: { type: string }
+        action: { type: string }
+        createdAt: { type: string }
+    Dashboard:
+      type: object
+      required: [totalProjects, activeProjects, archivedProjects, totalFiles, recentActivity]
+      properties:
+        totalProjects: { type: integer }
+        activeProjects: { type: integer }
+        archivedProjects: { type: integer }
+        totalFiles: { type: integer }
+        recentActivity: { type: array, items: { $ref: "#/components/schemas/Activity" } }
+    AiModelPerformance:
+      type: object
+      required: [model, runs, completedRuns, averageDurationMs]
+      properties:
+        model: { type: string }
+        runs: { type: integer }
+        completedRuns: { type: integer }
+        averageDurationMs: { type: [integer, "null"] }
+    AiRunHistory:
+      type: object
+      required: [id, projectId, projectName, model, category, roles, status, startedAt, durationMs, promptTokens, generatedTokens, peakPromptTokens, contextWindow, contextPercent, proposalMessageId]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        projectName: { type: string }
+        model: { type: string }
+        category: { type: string }
+        roles: { type: array, items: { type: string } }
+        status: { type: string, enum: [running, completed, failed] }
+        startedAt: { type: string, format: date-time }
+        durationMs: { type: integer }
+        promptTokens: { type: [integer, "null"] }
+        generatedTokens: { type: [integer, "null"] }
+        peakPromptTokens: { type: [integer, "null"] }
+        contextWindow: { type: integer }
+        contextPercent: { type: [integer, "null"] }
+        proposalMessageId: { type: [string, "null"] }
+    AiMetrics:
+      type: object
+      required: [totalRuns, completedRuns, failedRuns, averageDurationMs, promptTokens, generatedTokens, tokenMeasuredRuns, appliedProposals, verificationPassed, verificationFailed, projectKnowledge, trackedTasks, byModel, recent]
+      properties:
+        totalRuns: { type: integer }
+        completedRuns: { type: integer }
+        failedRuns: { type: integer }
+        averageDurationMs: { type: [integer, "null"] }
+        promptTokens: { type: [integer, "null"] }
+        generatedTokens: { type: [integer, "null"] }
+        tokenMeasuredRuns: { type: integer }
+        appliedProposals: { type: integer }
+        verificationPassed: { type: integer }
+        verificationFailed: { type: integer }
+        projectKnowledge: { $ref: "#/components/schemas/ProjectKnowledgeMetrics" }
+        trackedTasks: { $ref: "#/components/schemas/TrackedTaskMetrics" }
+        byModel: { type: array, items: { $ref: "#/components/schemas/AiModelPerformance" } }
+        recent: { type: array, items: { $ref: "#/components/schemas/AiRunHistory" } }
+    ProjectKnowledgeMetrics:
+      type: object
+      required: [indexedProjects, indexedFiles, indexedSymbols, syntaxIssues]
+      properties:
+        indexedProjects: { type: integer }
+        indexedFiles: { type: integer }
+        indexedSymbols: { type: integer }
+        syntaxIssues: { type: integer }
+    TrackedTaskMetrics:
+      type: object
+      required: [total, open, done, blocked]
+      properties:
+        total: { type: integer }
+        open: { type: integer }
+        done: { type: integer }
+        blocked: { type: integer }
+    TrackedRequirement:
+      type: object
+      required: [id, text, status, relevantFiles, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        status: { type: string, enum: [pending, processing, proposed, applied, answered, rejected, failed] }
+        relevantFiles: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TrackedProjectRequest:
+      type: object
+      required: [messageId, mode, status, content, proposalContent, proposalApplied, proposalRejected, proposedFiles, verificationStatus, verificationKind, verificationEvidence, failureReason, createdAt, requirements]
+      properties:
+        messageId: { type: string }
+        mode: { type: string }
+        status: { type: string, enum: [pending, processing, proposed, applied, answered, rejected, failed] }
+        content: { type: string }
+        proposalContent: { type: string }
+        proposalApplied: { type: boolean }
+        proposalRejected: { type: boolean }
+        proposedFiles: { type: array, items: { type: string } }
+        verificationStatus: { type: string, enum: [not-run, running, passed, failed, cancelled, interrupted] }
+        verificationKind: { type: [string, "null"] }
+        verificationEvidence: { type: string }
+        failureReason: { type: string }
+        createdAt: { type: string, format: date-time }
+        requirements: { type: array, items: { $ref: "#/components/schemas/TrackedRequirement" } }
+    AiBenchmarkInput:
+      type: object
+      required: [request]
+      properties:
+        request: { type: string, minLength: 1, maxLength: 3000 }
+        model: { type: string, maxLength: 100 }
+        contextWindow: { type: integer, minimum: 2048, maximum: 131072 }
+    AiBenchmark:
+      type: object
+      required: [id, projectId, model, category, request, baselineResponse, upgradedResponse, baselineDurationMs, upgradedDurationMs, baselinePromptTokens, baselineGeneratedTokens, upgradedPromptTokens, upgradedGeneratedTokens, contextFiles, qualityRating, createdAt]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        model: { type: string }
+        category: { type: string, enum: [software-architecture, complex-reasoning, code-generation, frontend-design, backend-development, debugging, code-review, database-development, simple-modifications] }
+        request: { type: string }
+        baselineResponse: { type: string }
+        upgradedResponse: { type: string }
+        baselineDurationMs: { type: integer }
+        upgradedDurationMs: { type: integer }
+        baselinePromptTokens: { type: [integer, "null"] }
+        baselineGeneratedTokens: { type: [integer, "null"] }
+        upgradedPromptTokens: { type: [integer, "null"] }
+        upgradedGeneratedTokens: { type: [integer, "null"] }
+        contextFiles: { type: array, items: { type: string } }
+        qualityRating: { type: string, enum: [not-rated, useful, not-useful, uncertain] }
+        createdAt: { type: string, format: date-time }
+    AiBenchmarkRatingInput:
+      type: object
+      required: [rating]
+      properties:
+        rating: { type: string, enum: [useful, not-useful, uncertain, not-rated] }
+    Checkpoint:
+      type: object
+      required: [id, name, createdAt, fileCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: string }
+        fileCount: { type: integer }
+    CheckpointInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+    RestoreInput:
+      type: object
+      required: [checkpointId]
+      properties:
+        checkpointId: { type: string }
+    FileChange:
+      type: object
+      required: [path, content]
+      properties:
+        path: { type: string }
+        content: { type: string }
+        delete: { type: boolean }
+    Message:
+      type: object
+      required: [id, role, content, mode, createdAt, changes, applied, rejected]
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+        mode: { type: string }
+        createdAt: { type: string }
+        changes: { type: array, items: { $ref: "#/components/schemas/FileChange" } }
+        applied: { type: boolean }
+        rejected: { type: boolean }
+        attachments: { type: array, items: { $ref: "#/components/schemas/PromptImage" } }
+        model: { type: string }
+    AgentInput:
+      type: object
+      required: [content, mode]
+      properties:
+        content: { type: string, minLength: 1, maxLength: 16000 }
+        mode: { type: string, enum: [build, plan, debug, ask, optimize, design, review] }
+        model: { type: string, maxLength: 100 }
+        contextWindow: { type: integer, minimum: 2048, maximum: 131072 }
+        temperature: { type: number, minimum: 0, maximum: 1 }
+    InitialPromptRunInput:
+      type: object
+      required: [messageId]
+      properties:
+        messageId: { type: string }
+        model: { type: string, maxLength: 100 }
+    AgentRetryInput:
+      type: object
+      required: [messageId]
+      properties:
+        messageId: { type: string }
+        model: { type: string, maxLength: 100 }
+    ApprovalInput:
+      type: object
+      required: [messageId]
+      properties:
+        messageId: { type: string }
+    Memory:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 50000 }
+        enabled: { type: boolean }
+    CommandInput:
+      type: object
+      required: [command]
+      properties:
+        command: { type: string, minLength: 1, maxLength: 500 }
+    CommandResult:
+      type: object
+      required: [output, exitCode]
+      properties:
+        output: { type: string }
+        exitCode: { type: integer }
+    ProjectDatabase:
+      type: object
+      required: [id, name, path, size, createdAt, available]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        path: { type: string }
+        size: { type: integer }
+        createdAt: { type: string }
+        available: { type: boolean }
+    ProjectDatabaseList:
+      type: array
+      items: { $ref: "#/components/schemas/ProjectDatabase" }
+    ProjectDatabaseCreateInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 5, maxLength: 64, pattern: "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,58}\\.(db|sqlite|sqlite3)$" }
+    ProjectDatabaseColumn:
+      type: object
+      required: [name, type, notNull, primaryKey, primaryKeyOrder]
+      properties:
+        name: { type: string }
+        type: { type: string }
+        notNull: { type: boolean }
+        primaryKey: { type: boolean }
+        primaryKeyOrder: { type: integer, minimum: 0 }
+    ProjectDatabaseForeignKey:
+      type: object
+      required: [column, referencedTable, referencedColumn, onUpdate, onDelete]
+      properties:
+        column: { type: string }
+        referencedTable: { type: string }
+        referencedColumn: { type: ["string", "null"] }
+        onUpdate: { type: string }
+        onDelete: { type: string }
+    ProjectDatabaseTable:
+      type: object
+      required: [name, columns, foreignKeys, rowCount]
+      properties:
+        name: { type: string }
+        columns: { type: array, items: { $ref: "#/components/schemas/ProjectDatabaseColumn" } }
+        foreignKeys: { type: array, items: { $ref: "#/components/schemas/ProjectDatabaseForeignKey" } }
+        rowCount: { type: integer }
+    ProjectDatabaseSchema:
+      type: object
+      required: [database, tables]
+      properties:
+        database: { $ref: "#/components/schemas/ProjectDatabase" }
+        tables: { type: array, items: { $ref: "#/components/schemas/ProjectDatabaseTable" } }
+    ProjectDatabaseQueryBody:
+      type: object
+      required: [sql]
+      properties:
+        sql: { type: string, minLength: 1, maxLength: 10000 }
+    ProjectDatabaseRecordUpdateInput:
+      type: object
+      required: [table, primaryKeyColumns, primaryKeyValues, columns, values]
+      properties:
+        table: { type: string, minLength: 1, maxLength: 128 }
+        primaryKeyColumns:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: string, maxLength: 128 }
+        primaryKeyValues:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: ["string", "number", "boolean", "null"] }
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: string, maxLength: 128 }
+        values:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: ["string", "null"], maxLength: 10000 }
+    ProjectDatabaseRecordUpdateResult:
+      type: object
+      required: [ok, changes, snapshotId]
+      properties:
+        ok: { type: boolean }
+        changes: { type: integer }
+        snapshotId: { type: string }
+    ProjectDatabaseCsvImportInput:
+      type: object
+      required: [tableName, csv]
+      properties:
+        tableName: { type: string, minLength: 1, maxLength: 63, pattern: "^[a-zA-Z_][a-zA-Z0-9_]{0,62}$" }
+        csv: { type: string, minLength: 1, maxLength: 2097152 }
+    ProjectDatabaseCsvImportResult:
+      type: object
+      required: [tableName, columns, rowsImported, snapshotId]
+      properties:
+        tableName: { type: string }
+        columns: { type: array, items: { type: string } }
+        rowsImported: { type: integer }
+        snapshotId: { type: string }
+    ProjectDatabaseQueryResult:
+      type: object
+      required: [columns, rows, changes, lastInsertRowid, truncated, write, snapshotId]
+      properties:
+        columns: { type: array, items: { type: string } }
+        rows: { type: array, items: { type: object, additionalProperties: true } }
+        changes: { type: integer }
+        lastInsertRowid: { type: string, nullable: true }
+        truncated: { type: boolean }
+        write: { type: boolean }
+        snapshotId: { type: string, nullable: true }
+    ProjectDatabaseSnapshot:
+      type: object
+      required: [id, name, createdAt, size]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: string }
+        size: { type: integer }
+    ProjectDatabaseSnapshotList:
+      type: array
+      items: { $ref: "#/components/schemas/ProjectDatabaseSnapshot" }
+    ProjectDatabaseRestoreInput:
+      type: object
+      required: [snapshotId]
+      properties:
+        snapshotId: { type: string }
+    Settings:
+      type: object
+      required: [model, contextWindow, theme, autoSave, documentationResearchEnabled]
+      properties:
+        model: { type: string, maxLength: 100 }
+        contextWindow: { type: integer, minimum: 2048, maximum: 131072 }
+        theme: { type: string, enum: [dark, light, system] }
+        autoSave: { type: boolean }
+        documentationResearchEnabled: { type: boolean, default: false }
+        modelRouting: { type: string, enum: [manual, automatic], default: manual }
+        modelAssignments:
+          type: object
+          additionalProperties: { type: string, maxLength: 100 }
+    SystemInfo:
+      type: object
+      required: [platform, cpuModel, cpuCores, memoryTotal, memoryUsed, memoryAvailable, uptime, nodeVersion, storageUsed, gpu, performanceMode, recommendedContextWindow, maxConcurrentRequests, recommendations, environment, executionEnabled]
+      properties:
+        platform: { type: string }
+        cpuModel: { type: string }
+        cpuCores: { type: integer }
+        memoryTotal: { type: number }
+        memoryUsed: { type: number }
+        memoryAvailable: { type: number }
+        uptime: { type: number }
+        nodeVersion: { type: string }
+        storageUsed: { type: number }
+        gpu: { type: string }
+        performanceMode: { type: string, enum: [low, balanced, high, maximum] }
+        recommendedContextWindow: { type: integer }
+        maxConcurrentRequests: { type: integer, minimum: 1 }
+        recommendations: { type: array, items: { type: string } }
+        environment: { type: string }
+        executionEnabled: { type: boolean }
+    DocumentationSource:
+      type: object
+      required: [id, title, url, description]
+      properties:
+        id: { type: string, enum: [react, node, vite, typescript, sqlite, ollama, python, express, mdn] }
+        title: { type: string }
+        url: { type: string }
+        description: { type: string }
+    DocumentationSourceList:
+      type: array
+      items: { $ref: "#/components/schemas/DocumentationSource" }
+    DocumentationCacheItem:
+      type: object
+      required: [id, sourceId, title, url, retrievedAt, characters, truncated]
+      properties:
+        id: { type: string }
+        sourceId: { type: string, enum: [react, node, vite, typescript, sqlite, ollama, python, express, mdn] }
+        title: { type: string }
+        url: { type: string }
+        retrievedAt: { type: string }
+        characters: { type: integer }
+        truncated: { type: boolean }
+    DocumentationCacheList:
+      type: array
+      items: { $ref: "#/components/schemas/DocumentationCacheItem" }
+    DocumentationSearchInput:
+      type: object
+      required: [sourceId, query]
+      properties:
+        sourceId: { type: string, enum: [react, node, vite, typescript, sqlite, ollama, python, express, mdn] }
+        query: { type: string, minLength: 2, maxLength: 160 }
+    DocumentationMatch:
+      type: object
+      required: [text, score]
+      properties:
+        text: { type: string }
+        score: { type: integer }
+    DocumentationSearchResult:
+      type: object
+      required: [sourceId, title, url, query, retrievedAt, fromCache, truncated, characters, matches]
+      properties:
+        sourceId: { type: string, enum: [react, node, vite, typescript, sqlite, ollama, python, express, mdn] }
+        title: { type: string }
+        url: { type: string }
+        query: { type: string }
+        retrievedAt: { type: string }
+        fromCache: { type: boolean }
+        truncated: { type: boolean }
+        characters: { type: integer }
+        matches: { type: array, items: { $ref: "#/components/schemas/DocumentationMatch" } }
+    ConversationSummary:
+      type: object
+      required: [summary, messagesCovered, updatedAt]
+      properties:
+        summary: { type: string }
+        messagesCovered: { type: integer }
+        updatedAt: { type: ["string", "null"] }
+    InstalledModel:
+      type: object
+      required: [name, size, parameterSize, capabilities]
+      properties:
+        name: { type: string }
+        size: { type: number }
+        parameterSize: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        family: { type: string }
+        quantization: { type: string }
+    ModelRecommendation:
+      type: object
+      required: [category, model, reason]
+      properties:
+        category: { type: string, enum: [software-architecture, complex-reasoning, code-generation, frontend-design, backend-development, debugging, code-review, database-development, simple-modifications] }
+        model: { type: string }
+        reason: { type: string }
+    ModelStatus:
+      type: object
+      required: [connected, provider, endpoint, message, models]
+      properties:
+        connected: { type: boolean }
+        provider: { type: string }
+        endpoint: { type: string }
+        message: { type: string }
+        models: { type: array, items: { $ref: "#/components/schemas/InstalledModel" } }
+        recommendations: { type: array, items: { $ref: "#/components/schemas/ModelRecommendation" } }
+        activeModel: { type: [string, "null"] }
+    ProjectImport:
+      type: object
+      required: [name, files]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        files: { type: array, maxItems: 200, minItems: 1, items: { $ref: "#/components/schemas/FileInput" } }
+    GitProjectImport:
+      type: object
+      required: [name, url, branch]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        url: { type: string, minLength: 1, maxLength: 512 }
+        branch: { type: string, minLength: 1, maxLength: 250 }
+    GitBundleBinaryInput:
+      type: string
+      format: binary
+    GitRemoteBranch:
+      type: object
+      required: [name, commit]
+      properties:
+        name: { type: string }
+        commit: { type: string, pattern: "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$" }
+    GitRemoteBranchList:
+      type: object
+      required: [branches, defaultBranch]
+      properties:
+        branches: { type: array, maxItems: 5000, items: { $ref: "#/components/schemas/GitRemoteBranch" } }
+        defaultBranch: { type: string }
+    GitProjectImportResult:
+      type: object
+      required: [project, branch, branchCount, skippedFiles, message]
+      properties:
+        project: { $ref: "#/components/schemas/Project" }
+        branch: { type: string }
+        branchCount: { type: integer, minimum: 1 }
+        skippedFiles: { type: integer, minimum: 0 }
+        message: { type: string }
+    EditorSourceInput:
+      type: object
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 200 }
+        content: { type: string, maxLength: 500000 }
+    EditorDiagnostic:
+      type: object
+      required: [line, column, message]
+      properties:
+        line: { type: integer, minimum: 1 }
+        column: { type: integer, minimum: 1 }
+        message: { type: string, maxLength: 500 }
+    EditorDiagnosticsResult:
+      type: object
+      required: [state, diagnostics, message]
+      properties:
+        state: { type: string, enum: [valid, invalid] }
+        diagnostics: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/EditorDiagnostic" } }
+        message: { type: string }
+    EditorFormatResult:
+      type: object
+      required: [path, content]
+      properties:
+        path: { type: string }
+        content: { type: string }
